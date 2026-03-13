@@ -1,0 +1,11 @@
+[POLICY-001: DEBT-TO-EQUITY]
+The corporate loan applicant must maintain a Debt-to-Equity ratio below 3.0. 
+Any ratio exceeding 3.5 requires immediate rejection. 
+
+[POLICY-002: LIQUIDITY]
+The minimum Current Ratio required for a Standard Loan is 1.2. 
+If the Current Ratio is below 1.0, the loan must be flagged for High Risk.
+
+[POLICY-003: INTEREST COVERAGE]
+Applicants must demonstrate an Interest Coverage Ratio of at least 2.0. 
+Values between 1.5 and 2.0 require Manual Underwriter Review.

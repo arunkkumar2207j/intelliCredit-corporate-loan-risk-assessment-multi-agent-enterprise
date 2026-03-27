@@ -9,6 +9,11 @@ def decision_agent(state: Dict[str, Any]) -> Dict[str, Any]:
   Final decision node. Synthesizes risk scores and compliance flags.
   Standard Enterprise Pattern: Aggregate -> Apply Rules -> Generate Justification.
   """
+  # --- ADD THIS DEBUG LINE ---
+#   print(f"DEBUG: Decision Agent received State: {state}")
+  print(f"\n\nDecision Agent DEBUG: risk_score: {state.get("risk_score")}")
+  print(f"\n\nDecision Agent DEBUG: policy_flags: {state.get("policy_flags")}")
+  
   logger.info("Decision Agent: Evaluating final loan decision.")
 
   # 1. Defensive Extraction

@@ -8,6 +8,7 @@ from agents.risk_agent import risk_agent
 from agents.compliance_agent import compliance_agent
 from agents.stress_test_agent import stress_testing_agent
 from agents.decision_agent import decision_agent
+from agents.judge_agent import llm_judge_agent
 
 # Financial Analysis → Stress Testing → Risk Scoring → Compliance Check (RAG) → Decision/Manual Review.
 
@@ -42,9 +43,14 @@ def create_loan_workflow():
   workflow.add_node("compliance_check", compliance_agent)
   workflow.add_node("stress_testing", stress_testing_agent)
   workflow.add_node("decision_generation", decision_agent)
+  workflow.add_node("llm_judge", llm_judge_agent)
 
   # New Node for Human Intervention
-  workflow.add_node("manual_review", lambda state: {"messages": ["Escalated to human underwriter."]})
+  # workflow.add_node("manual_review", lambda state: {"messages": ["Escalated to human underwriter."]})
+  workflow.add_node("manual_review", lambda state: {
+    "decision": "MANUAL_REVIEW_REQUIRED",
+    "messages": ["System flagged high-risk violations. Routing to senior underwriter."]
+  })
 
   # 4. Define Execution Pipeline
   # Entry Point -> Sequential Logic
@@ -69,6 +75,10 @@ def create_loan_workflow():
   # 5. The Final Exit
   workflow.add_edge("decision_generation", END)
   workflow.add_edge("manual_review", END)
+#   workflow.add_edge("manual_review", "llm_judge")
+
+  # The Judge is now the final exit to END
+#   workflow.add_edge("llm_judge", END)
 
   # 6. Add Persistence (Crucial for Production)
   # This allows you to pause the graph, store it in a DB, and resume later.

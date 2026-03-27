@@ -36,6 +36,11 @@ class FinancialData(BaseModel):
             raise ValueError(f"Data Integrity Error: EBIT ({self.ebit}) exceeds Revenue ({self.revenue}).")
         return self
 
+class FinancialRatios(BaseModel):
+  debt_to_equity: float
+  interest_coverage: float
+  current_ratio: float
+
 
 class LoanRequest(FinancialData):
     """

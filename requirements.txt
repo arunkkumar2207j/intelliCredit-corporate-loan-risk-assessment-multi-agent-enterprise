@@ -24,7 +24,7 @@ uvicorn
 python-dotenv
 
 streamlit
-
+requests
 pandas
 numpy
 

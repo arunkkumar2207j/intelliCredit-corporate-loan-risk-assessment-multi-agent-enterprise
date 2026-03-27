@@ -10,9 +10,11 @@ def risk_agent(state: Dict[str, Any]) -> Dict[str, Any]:
   Returns a state update rather than mutating the state directly.
   """
   logger.info("Risk Agent: Evaluation skipped due to missing financial ratios.")
-
+  
   # 1. Defensive Extraction
-  ratios = state.get("ratios")
+  # ratios = state.get("ratios")
+  ratios = state['ratios']
+
   if not ratios:
     logger.warning("Risk Agent: Financial data not available.")
     return {"messages": ["Error: financial data missing for analysis."]}
@@ -23,7 +25,10 @@ def risk_agent(state: Dict[str, Any]) -> Dict[str, Any]:
     # policy = state.get("policy")
     risk_result = calculate_risk_score(ratios)
 
-    score = risk_result.get("final_score", 0)
+    # DEBUG: Add this print to see what the tool ACTUALLY returns
+    print(f"\n\nDEBUG: risk_result from tool is: {risk_result}\n\n")
+
+    score = risk_result.get("final_score")
     justification = ", ".join(risk_result.get("penalties", []))
 
     # 3. Return the "Patch"

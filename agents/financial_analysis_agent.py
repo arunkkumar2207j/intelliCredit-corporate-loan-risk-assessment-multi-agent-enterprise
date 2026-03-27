@@ -18,16 +18,20 @@ def financial_analysis_agent(state: Dict[str, Any]) -> Dict[str, Any]:
   Standard Enterprise Node Pattern: Input -> Validate -> Compute -> Return Patch.
   """
   logger.info("Financial Analysis Agent: Starting ratio computation.")
+  print(f"\n\nFinancial Analysis Agent DEBUG:  {state}\n\n")
 
   # 1. Defensive Extraction
-  financials_data = state.get("financial_data")
+  financials_data = state.get("financial_data", {})
   if not financials_data:
     logger.error("Financial Analysis Agent: Financial data not available.")
     return {"messages": ["Error: financial data missing for analysis."]}
   
   try:
+    # print(f"\n\nFinancial Analysis Agent: Received financial data: {financials_data}\n\n")
     # Convert dict to Pydantic Model so data.debt works
-    financials_model = FinancialData(**financials_data)
+    financials_model = FinancialData(**financials_data['financial_data'])
+
+    # print(f"\n\nFinancial Analysis Agent: Converted to Pydantic model: {financials_model}\n\n")
 
     # 2. Execution
     ratios = compute_financial_ratios(financials_model)
@@ -35,6 +39,7 @@ def financial_analysis_agent(state: Dict[str, Any]) -> Dict[str, Any]:
     # 3. The "State Patch" 
     # In LangGraph/Enterprise systems, return ONLY what changed.
     logger.info("Financial Analysis Agent: Successfully computed ratios")
+
 
     return {
       "ratios": ratios,

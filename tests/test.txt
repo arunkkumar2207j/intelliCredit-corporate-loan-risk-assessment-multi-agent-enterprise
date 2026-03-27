@@ -1,0 +1,27 @@
+Test A: The "Automatic Approval" (Good Credit)
+{
+  "company_name": "Arun Tech Solutions",
+  "requested_amount": 5000000,
+  "financials": {
+    "revenue": 1000000,
+    "ebit": 300000,
+    "debt": 50000, 
+    "equity": 200000,
+    "current_assets": 200000,
+    "current_liabilities": 100000
+  }
+}
+
+Test B: The "Critical Failure" (High Risk)
+{
+  "company_name": "Arun Tech Solutions",
+  "requested_amount": 5000000,
+  "financials": {
+    "revenue": 1000000,
+    "ebit": -50000, 
+    "debt": 800000,
+    "equity": 50000,
+    "current_assets": 50000,
+    "current_liabilities": 200000
+  }
+}

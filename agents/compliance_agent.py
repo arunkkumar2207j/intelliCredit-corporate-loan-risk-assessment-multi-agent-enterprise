@@ -7,6 +7,11 @@ from core.llm_provider import llm
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 
+from tools.guardrails.hallucination_check import HallucinationGuard
+from tools.guardrails.pii_filter import PIIFilter
+
+pii = PIIFilter()
+
 logger = logging.getLogger(__name__)
 
 def compliance_agent(state:Dict[str, Any]) -> Dict[str, Any]:
@@ -18,6 +23,7 @@ def compliance_agent(state:Dict[str, Any]) -> Dict[str, Any]:
 
   # 1. Defensive Extraction
   ratios = state.get("ratios")
+  
   # policy = PolicyThresholds()
   if not ratios:
     logger.error(f"Compliance Agent: Financial data not available.")
@@ -27,7 +33,15 @@ def compliance_agent(state:Dict[str, Any]) -> Dict[str, Any]:
     # 2. RETRIEVE: Fetch specific policy context from FAISS
     # We query for the specific ratios we are looking at
     query = "What are the requirements for Debt-to-Equity, Current Ratio, and EBIT margins?"
-    policy_context = RAGEngine.get_context(query)
+    raw_context = RAGEngine.get_context(query)
+
+    # Ensure no sensitive info is in the retrieved context before sending to LLM
+    policy_context = pii.filter_pii(raw_context)
+
+    # GUARDRAIL 2: Context Integrity
+    if "No policy index found" in policy_context or not policy_context.strip():
+       logger.warning("Guardrail Agent: No policy index found. Using default fallback policy.")
+       policy_context = "Standard Policy: Max Debt-to-Equity 3.0, Min Current Ratio 1.2."
 
     # 3. REASON: Use Groq to compare ratios vs. policy
     parser = JsonOutputParser()
@@ -50,16 +64,40 @@ def compliance_agent(state:Dict[str, Any]) -> Dict[str, Any]:
       """
     )
 
+    # Convert FinancialRatios object to dict
+    ratios_dict = vars(ratios) if not isinstance(ratios, dict) else ratios
+    
+    # Add this before chain.invoke
+    print("DEBUG ratios_dict:", ratios_dict)
+    print(f"\n\n")
+    print("DEBUG ratios_dict type:", type(ratios_dict))
+    print(f"\n\n")
+    print("DEBUG policy_context:", policy_context[:100])
+    print(f"\n\n")
+
     chain = prompt | llm | parser
 
     # 4. EXECUTE
     report = chain.invoke({
        "context": policy_context,
-       "ratios": ratios,
-       "format_instructions": parser.get_format_instructions()
+       "ratios": ratios_dict,
+      #  "format_instructions": parser.get_format_instructions()
     })
 
     logger.info(f"Compliance Agent: Analysis complete. Status: {report['status']}")
+
+    # GUARDRAIL: Hallucination Check
+    # Verify the LLM explanation actually aligns with the retrieved policy
+    is_grounded = HallucinationGuard.verify_grounding(report['explanation'], policy_context)
+
+    if not is_grounded:
+      logger.warning("Hallucination Guard: Output failed grounding check.")
+      report['explanation'] = "Verify again internal corporate lending policies."
+
+    # # GUARDRAIL 3: Hallucination/Output Validation
+    # # Ensure the LLM didn't just 'say yes' without checking the policy
+    # if report['is_compliant'] is True and not report['explanation']():
+    #    report['explanation'] = "Verify again internal corporate lending policies."
 
     # 5. Return State Patch
     return {
@@ -69,33 +107,10 @@ def compliance_agent(state:Dict[str, Any]) -> Dict[str, Any]:
        "messages": [f"Compliance Agent: {report['status']} - {report['explanation']}"]
     }
 
-    #########################################################
-    # Static data using 'check_policy_complaince'
-      # # 2. Execution
-      # # We assume our 'Professional' tool returns an object with 'flags' and 'violations'
-      # compliance_report = check_policy_complaince(ratios, policy)
-
-      # is_compliant = compliance_report.is_complaint
-      # violations = compliance_report.violations
-      # flags = compliance_report.flags
-
-      # # 3. Create a summary for the Audit Trail
-      # summary = "Policy Cleared" if is_compliant else f"Violations: {', '.join(violations)}"
-      # status_text = "Compliant" if is_compliant else "Flagged"
-      # logger.info(f"Compliance Agent: Verification Completed. Status: {status_text}")
-
-      # # 4. Return the Delta (State Patch)
-      # return {
-      #   "is_compliant": is_compliant,
-      #   "policy_flags": flags,
-      #   "compliance_summary": summary,
-      #   "messages": [f"Compliance Agent: {summary}"]
-      # }
-  #########################################################
   
   except Exception as e:
     logger.exception(f"Compliance Agent Error: {e}")
-    return {"messages": f"Complaince Agent failed: A technical issue occurred during policy check."}
+    return {"messages": [f"Complaince Agent failed: A technical issue occurred during policy check."]}
   
 
 if __name__ == "__main__":

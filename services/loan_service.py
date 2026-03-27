@@ -20,8 +20,8 @@ class LoanService:
     thread_id = str(uuid.uuid4())
     config = {"configurable": {"thread_id": thread_id}}
 
-    # 2. Prepare the initial state
-    # We ensure the graph starts with the raw financials
+    # 2. Map the incoming JSON to the graph's expected initial state
+      # Your workflow expects 'financial_data'
     initial_state = {
       "financial_data": data,
       "messages": ["System: Initialzing multi-agent risk assessment."]

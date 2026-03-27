@@ -9,6 +9,7 @@ def stress_testing_agent(state: Dict[str, Any]) -> Dict[str, Any]:
   Agent Node: Applies economic stress scenarios to raw financial data.
   """
   logger.info(f"Stress Agent: Starting scenario analysis.")
+  print(f"Stress Agent DEBUG: policy_flags: {state}")
 
   # 1. Defensive Extraction
   financial_data = state.get("financial_data")
@@ -29,7 +30,7 @@ def stress_testing_agent(state: Dict[str, Any]) -> Dict[str, Any]:
       stress_results[scenario] = result
       logs.append(f"Applied {result['scenario_name']}: {result['impact_summary']}")
     
-    logger.info(f"Stress Agent: Successfully completed {len(scenarios_to_run)} scenarios.")
+    logger.info(f"\n\nStress Agent: Successfully completed {len(scenarios_to_run)} scenarios.\n\n")
 
     # 3. Return the Patch
     # We store this in a separate key so the 'Base Case' isn't lost

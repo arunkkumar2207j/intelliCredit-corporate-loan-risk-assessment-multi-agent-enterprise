@@ -14,8 +14,15 @@ def calculate_risk_score(ratios: dict) -> RiskBreakDown:
   score = 100.0
   applied_penalties = []
 
+  # Convert FinancialRatios object → dict
+  ratios_dict = ratios_dict = vars(ratios) if not isinstance(ratios, dict) else ratios
+
   for metric, rules in RISK_POLICY.items():
-    value = ratios.get(metric)
+    # value = ratios.get(metric)
+    print(f"\n\nDEBUG: Accessing metric '{metric}' from ratios_dict: {ratios_dict}\n\n")
+    print(f"\n\nDEBUG: Available keys in ratios_dict: {list(ratios_dict.keys())}\n\n")
+    value = ratios_dict.get(metric)
+    # value = getattr(ratios_dict, metric, None)
 
     # Professional check: What if the analyst agent forgot a ratio?
     if value is None:

@@ -5,6 +5,7 @@ from api.v1.loan_endpoints import router as loan_router
 from config.settings import Settings
 import logging
 from services.loan_service import LoanService
+from fastapi.middleware.cors import CORSMiddleware
 
 settings = Settings()
 
@@ -20,6 +21,12 @@ app = FastAPI(
     title=settings.app_name,
     description="Multi-agent financial underwriting system using LangGraph.",
     version="1.0.0",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # In production, change this to your Vercel URL
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # 3. Global Exception Handler

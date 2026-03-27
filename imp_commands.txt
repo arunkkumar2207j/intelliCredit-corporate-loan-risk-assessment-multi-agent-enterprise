@@ -1,4 +1,20 @@
 python -c "from langchain_text_splitters import RecursiveCharacterTextSplitter; print('✅ Installation Successful')"
 
 python scripts/ingest_policies.py
+----------------------------------------------------------------
+Sample input for POST /assess-loan endpoint
 
+{
+  "company_name": "Arun Tech Solutions",
+  "requested_amount": 5000000,
+  "financials": {
+    "revenue": 1000000,
+    "ebit": 200000,
+    "debt": 350000,
+    "equity": 100000,
+    "current_assets": 150000,
+    "current_liabilities": 100000
+  }
+}
+
+----------------------------------------------------------------
